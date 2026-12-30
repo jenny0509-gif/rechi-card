@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>芮綺心鑰幸福｜電子名片</title>
+<style>
+body{margin:0;background:#f7efe6;color:#4e3428;font-family:sans-serif;text-align:center}
+main{max-width:420px;margin:0 auto;padding-bottom:32px}
+img{width:100%;display:block}
+h1{font-size:24px;margin:18px 0 4px}p{margin:6px 12px}
+a,button{display:block;width:80%;margin:12px auto;padding:13px 0;border-radius:30px;border:2px solid #966452;font-size:17px;text-decoration:none;color:#4e3428;background:transparent}
+.fill{background:#966452;color:#fff}
+</style></head><body><main>
+<img src="photo.jpg" alt="芮綺">
+<h1>芮綺（詹玉鈴）</h1>
+<p>芮綺心鑰幸福 RECHI</p><p>看見自己，就有解</p><p>身體調理｜一對一陪伴｜天賦優勢解讀</p>
+<a class="fill" id="add">加我好友</a><a class="fill" id="book">我想預約</a><a id="map">工作室地圖</a>
+<button id="share">分享給朋友</button><p id="msg" role="status"></p>
+</main>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+const LIFF_ID = "__LIFF_ID__";
+const URLS = {
+  add: "https://lin.ee/tHxdLL2",
+  book: "https://line.me/R/oaMessage/%40336upzzy/?" + encodeURIComponent("選時段預約"),
+  map: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("台北市敦化南路一段233巷62號6樓")
+};
+for (const k in URLS) document.getElementById(k).href = URLS[k];
+const msg = document.getElementById("msg");
+const text = (t, o) => Object.assign({type:"text", text:t, align:"center", wrap:true, color:"#4E3428"}, o);
+const btn = (label, uri, primary) => ({type:"button", height:"sm", style:primary?"primary":"secondary", color:primary?"#966452":"#EBDDD0", action:{type:"uri", label, uri}});
+function card() {
+  return {type:"flex", altText:"芮綺心鑰幸福｜電子名片", contents:{type:"bubble",
+    hero:{type:"image", url:new URL("photo.jpg", location.origin + location.pathname.replace(/[^/]*$/, "")).href, size:"full", aspectRatio:"900:1071", aspectMode:"cover"},
+    body:{type:"box", layout:"vertical", spacing:"sm", backgroundColor:"#F7EFE6", contents:[
+      text("芮綺（詹玉鈴）",{size:"xl",weight:"bold"}), text("芮綺心鑰幸福 RECHI",{size:"sm",color:"#B7806B"}),
+      text("看見自己，就有解",{size:"md"}), text("身體調理｜一對一陪伴｜天賦優勢解讀",{size:"xs"})]},
+    footer:{type:"box", layout:"vertical", spacing:"sm", backgroundColor:"#F7EFE6", contents:[
+      btn("加我好友",URLS.add,true), btn("我想預約",URLS.book,true), btn("工作室地圖",URLS.map), btn("分享給朋友","https://liff.line.me/"+LIFF_ID)]}}};
+}
+const ready = liff.init({liffId: LIFF_ID});
+document.getElementById("share").onclick = async () => {
+  try {
+    await ready;
+    if (!liff.isLoggedIn()) { liff.login({redirectUri: location.href}); return; }
+    if (!liff.isApiAvailable("shareTargetPicker")) { msg.textContent = "請在手機的 LINE 裡打開這一頁再分享"; return; }
+    const r = await liff.shareTargetPicker([card()], {isMultiple:true});
+    if (r) msg.textContent = "名片送出了";
+  } catch (e) { msg.textContent = "分享沒有成功，請稍後再試"; }
+};
+</script></body></html>
